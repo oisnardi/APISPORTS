@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0a0e1a" />
+    <meta name="description" content="Resultados, partidos en vivo y fixture del fútbol argentino: Liga Profesional, Copa Argentina, Libertadores y Sudamericana." />
+    <title>Fútbol Argentino · Resultados y Fixture en vivo</title>
+
+    <link rel="preconnect" href="https://media.api-sports.io" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Bebas+Neue&display=swap" rel="stylesheet" />
+
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%2375AADB'/><circle cx='32' cy='32' r='12' fill='%23FCBF49'/></svg>" />
+
+    <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+    <!-- Decorative background -->
+    <div class="bg-decor" aria-hidden="true">
+        <div class="bg-stripe bg-stripe--top"></div>
+        <div class="bg-stripe bg-stripe--bottom"></div>
+        <div class="bg-glow bg-glow--a"></div>
+        <div class="bg-glow bg-glow--b"></div>
+    </div>
+
+    <header class="topbar">
+        <div class="topbar__inner">
+            <a class="brand" href="/" aria-label="Inicio">
+                <span class="brand__badge" aria-hidden="true">
+                    <svg viewBox="0 0 64 64" width="36" height="36" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="g1" x1="0" x2="0" y1="0" y2="1">
+                                <stop offset="0" stop-color="#75AADB"/>
+                                <stop offset="1" stop-color="#3a7bd5"/>
+                            </linearGradient>
+                        </defs>
+                        <circle cx="32" cy="32" r="30" fill="url(#g1)"/>
+                        <circle cx="32" cy="32" r="12" fill="#FCBF49" stroke="#7a4f0f" stroke-width="1"/>
+                        <g stroke="#FCBF49" stroke-width="3" stroke-linecap="round">
+                            <line x1="32" y1="6"  x2="32" y2="14"/>
+                            <line x1="32" y1="50" x2="32" y2="58"/>
+                            <line x1="6"  y1="32" x2="14" y2="32"/>
+                            <line x1="50" y1="32" x2="58" y2="32"/>
+                            <line x1="13" y1="13" x2="19" y2="19"/>
+                            <line x1="45" y1="45" x2="51" y2="51"/>
+                            <line x1="13" y1="51" x2="19" y2="45"/>
+                            <line x1="45" y1="19" x2="51" y2="13"/>
+                        </g>
+                    </svg>
+                </span>
+                <span class="brand__text">
+                    <span class="brand__title">Fútbol Argentino</span>
+                    <span class="brand__sub">Resultados · Fixture · En vivo</span>
+                </span>
+            </a>
+
+            <nav class="topbar__nav" aria-label="Vistas">
+                <button class="tab is-active" data-view="all">Todos</button>
+                <button class="tab" data-view="live">
+                    <span class="dot dot--live"></span> En vivo
+                </button>
+                <button class="tab" data-view="results">Resultados</button>
+                <button class="tab" data-view="upcoming">Próximos</button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="main">
+        <!-- Filter bar -->
+        <section class="filters" aria-label="Filtros">
+            <div class="filters__row">
+                <label class="field">
+                    <span class="field__label">Liga</span>
+                    <div class="field__control">
+                        <select id="league-select" aria-label="Liga"></select>
+                        <span class="field__icon" aria-hidden="true">▾</span>
+                    </div>
+                </label>
+
+                <label class="field">
+                    <span class="field__label">Temporada</span>
+                    <div class="field__control">
+                        <select id="season-select" aria-label="Temporada"></select>
+                        <span class="field__icon" aria-hidden="true">▾</span>
+                    </div>
+                </label>
+
+                <label class="field field--grow">
+                    <span class="field__label">Equipo</span>
+                    <div class="field__control">
+                        <select id="team-select" aria-label="Equipo">
+                            <option value="">Todos los equipos</option>
+                        </select>
+                        <span class="field__icon" aria-hidden="true">▾</span>
+                    </div>
+                </label>
+
+                <label class="field">
+                    <span class="field__label">Fecha</span>
+                    <div class="field__control">
+                        <input id="date-input" type="date" aria-label="Fecha" />
+                    </div>
+                </label>
+
+                <button id="reset-btn" class="btn btn--ghost" type="button" title="Limpiar filtros">
+                    Limpiar
+                </button>
+            </div>
+
+            <div class="filters__chips" id="active-chips" aria-live="polite"></div>
+        </section>
+
+        <!-- Live ticker -->
+        <section id="live-strip" class="live-strip" hidden>
+            <div class="live-strip__head">
+                <span class="dot dot--live"></span>
+                <span>En vivo ahora</span>
+            </div>
+            <div id="live-strip-list" class="live-strip__list"></div>
+        </section>
+
+        <!-- Results -->
+        <section class="results" aria-live="polite">
+            <header class="results__head">
+                <h2 id="results-title">Partidos</h2>
+                <span id="results-count" class="results__count"></span>
+            </header>
+
+            <div id="fixtures" class="fixtures"></div>
+
+            <div id="state" class="state" hidden>
+                <div class="state__icon" aria-hidden="true">⚽</div>
+                <p id="state-msg" class="state__msg">Sin partidos para los filtros seleccionados.</p>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <p>Datos por <a href="https://api-sports.io/documentation/football/v3" target="_blank" rel="noopener">API-Football</a> · Hecho con ⚽ para los hinchas argentinos</p>
+    </footer>
+
+    <!-- Card template -->
+    <template id="fixture-card-tpl">
+        <article class="card">
+            <header class="card__top">
+                <span class="card__league"></span>
+                <span class="card__status"></span>
+            </header>
+            <div class="card__body">
+                <div class="team team--home">
+                    <img class="team__logo" alt="" loading="lazy" />
+                    <span class="team__name"></span>
+                </div>
+                <div class="card__score">
+                    <div class="score">
+                        <span class="score__home"></span>
+                        <span class="score__sep">–</span>
+                        <span class="score__away"></span>
+                    </div>
+                    <div class="card__when"></div>
+                </div>
+                <div class="team team--away">
+                    <img class="team__logo" alt="" loading="lazy" />
+                    <span class="team__name"></span>
+                </div>
+            </div>
+            <footer class="card__foot">
+                <span class="card__venue"></span>
+                <span class="card__round"></span>
+            </footer>
+        </article>
+    </template>
+
+    <script src="app.js" type="module"></script>
+</body>
+</html>

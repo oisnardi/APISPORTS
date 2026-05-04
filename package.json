@@ -1,0 +1,13 @@
+{
+    "name": "futbol-argentino",
+    "version": "1.0.0",
+    "private": true,
+    "description": "Sitio de resultados y fixture del fútbol argentino, con proxy serverless a API-Football.",
+    "scripts": {
+        "dev": "vercel dev",
+        "deploy": "vercel deploy --prod"
+    },
+    "engines": {
+        "node": ">=18"
+    }
+}

@@ -10,7 +10,7 @@
 // =============================================================
 
 const LEAGUES = {
-    1:   { id: 1,   name: 'Mundial 2026',          short: 'Mundial 2026',      logo: 'https://media.api-sports.io/football/leagues/1.png' },
+    //1:   { id: 1,   name: 'Mundial 2026',          short: 'Mundial 2026',      logo: 'https://media.api-sports.io/football/leagues/1.png' },
     128: { id: 128, name: 'Liga Profesional',      short: 'Liga Profesional',  logo: 'https://media.api-sports.io/football/leagues/128.png' },
     130: { id: 130, name: 'Copa Argentina',        short: 'Copa Argentina',    logo: 'https://media.api-sports.io/football/leagues/130.png' },
     13:  { id: 13,  name: 'Copa Libertadores',     short: 'Libertadores',      logo: 'https://media.api-sports.io/football/leagues/13.png' },

@@ -31,8 +31,8 @@ const ALLOWED_OPS = new Set([
     'standings',
 ]);
 
-// 128=Liga Profesional, 130=Copa Argentina, 13=Libertadores, 11=Sudamericana, 1=World Cup
-const ALLOWED_LEAGUES = new Set(['128', '130', '13', '11', '1']);
+// 128=Liga Profesional, 130=Copa Argentina, 13=Libertadores, 11=Sudamericana
+const ALLOWED_LEAGUES = new Set(['128', '130', '13', '11']);
 
 export default async function handler(req, res) {
     res.setHeader('Access-Control-Allow-Origin', '*');

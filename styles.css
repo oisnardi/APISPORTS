@@ -420,3 +420,237 @@ img { max-width: 100%; display: block; }
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* ============================================================ */
+/* HOME / Landing                                                */
+/* ============================================================ */
+.view { display: block; }
+.view[hidden] { display: none !important; }
+
+.hero {
+    text-align: center;
+    padding: 30px 16px 28px;
+    max-width: 760px;
+    margin: 0 auto;
+}
+.hero__title {
+    font-family: 'Bebas Neue', Inter, sans-serif;
+    font-size: clamp(38px, 6vw, 60px);
+    letter-spacing: .04em;
+    margin: 0 0 10px;
+    background: linear-gradient(135deg, var(--white), var(--celeste) 60%, var(--gold));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+.hero__sub {
+    color: var(--text-dim);
+    font-size: 15px;
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+.leagues {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+    margin-top: 18px;
+}
+
+.league-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 10px;
+    padding: 24px 18px 20px;
+    border-radius: var(--radius-lg);
+    background: linear-gradient(180deg, var(--surface), var(--surface-2));
+    border: 1px solid var(--line);
+    color: var(--text);
+    text-decoration: none;
+    box-shadow: var(--shadow-sm);
+    transition: transform .25s var(--ease), border-color .25s var(--ease), box-shadow .25s var(--ease);
+    overflow: hidden;
+}
+.league-card::before {
+    content: "";
+    position: absolute; inset: 0;
+    background: radial-gradient(circle at 50% 0%, rgba(117,170,219,.18), transparent 60%);
+    opacity: 0;
+    transition: opacity .3s var(--ease);
+    pointer-events: none;
+}
+.league-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--celeste);
+    box-shadow: var(--shadow);
+    text-decoration: none;
+}
+.league-card:hover::before { opacity: 1; }
+
+.league-card__logo {
+    display: grid;
+    place-items: center;
+    width: 96px; height: 96px;
+    border-radius: 50%;
+    background: linear-gradient(180deg, rgba(255,255,255,.95), rgba(255,255,255,.78));
+    padding: 14px;
+    box-shadow: 0 6px 20px rgba(0,0,0,.35), inset 0 0 0 1px rgba(0,0,0,.05);
+    margin-bottom: 6px;
+}
+.league-card__logo img {
+    width: 100%; height: 100%;
+    object-fit: contain;
+}
+.league-card__title {
+    font-family: 'Bebas Neue', Inter, sans-serif;
+    font-size: 24px; letter-spacing: .04em;
+    line-height: 1.1;
+}
+.league-card__sub {
+    font-size: 12px;
+    color: var(--text-mute);
+    text-transform: uppercase;
+    letter-spacing: .1em;
+    min-height: 28px;
+}
+.league-card__cta {
+    margin-top: 8px;
+    color: var(--celeste);
+    font-weight: 600;
+    font-size: 13px;
+}
+
+.league-card--mundial {
+    grid-column: 1 / -1;
+    background:
+        radial-gradient(circle at 80% 20%, rgba(252,191,73,.18), transparent 50%),
+        radial-gradient(circle at 20% 80%, rgba(117,170,219,.18), transparent 50%),
+        linear-gradient(180deg, #1d1a13, #1a1d2c);
+    border: 1px solid rgba(252,191,73,.4);
+}
+.league-card--mundial::before {
+    background: radial-gradient(circle at 50% 0%, rgba(252,191,73,.25), transparent 60%);
+}
+.league-card--mundial .league-card__title {
+    background: linear-gradient(135deg, var(--gold), #fff5d4);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    font-size: 32px;
+}
+.league-card--mundial:hover { border-color: var(--gold); }
+.league-card__featured {
+    position: absolute;
+    top: 12px; right: 12px;
+    background: var(--gold);
+    color: #2a1a00;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 999px;
+    box-shadow: 0 4px 14px rgba(252,191,73,.35);
+}
+
+/* ============================================================ */
+/* LEAGUE view                                                   */
+/* ============================================================ */
+.league-head {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 14px;
+    align-items: center;
+    margin-bottom: 18px;
+}
+.back {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--text-dim);
+    background: rgba(255,255,255,.04);
+    border: 1px solid var(--line);
+    padding: 8px 12px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all .2s var(--ease);
+}
+.back:hover {
+    color: var(--text);
+    background: rgba(255,255,255,.08);
+    border-color: var(--line-strong);
+    text-decoration: none;
+}
+.league-head__title {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+}
+#league-logo {
+    width: 56px; height: 56px;
+    background: rgba(255,255,255,.95);
+    border-radius: 12px;
+    padding: 6px;
+    object-fit: contain;
+    flex-shrink: 0;
+}
+.league-head__title h1 {
+    margin: 0;
+    font-family: 'Bebas Neue', Inter, sans-serif;
+    font-size: 32px;
+    letter-spacing: .04em;
+    line-height: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.league-head__season {
+    font-size: 12px;
+    color: var(--text-mute);
+    text-transform: uppercase;
+    letter-spacing: .1em;
+}
+
+.league-nav { margin: 0 auto 18px; }
+
+.today { margin-top: 28px; }
+.today__head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 12px;
+}
+.today__head h2 {
+    margin: 0;
+    font-family: 'Bebas Neue', Inter, sans-serif;
+    font-size: 22px;
+    letter-spacing: .04em;
+}
+
+.quota {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-mute);
+    background: rgba(255,255,255,.04);
+    border: 1px solid var(--line);
+    padding: 5px 10px;
+    border-radius: 999px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+}
+.quota.is-low { color: #ffb27a; border-color: rgba(252,140,73,.35); background: rgba(252,140,73,.08); }
+.quota.is-critical { color: #ff8b8b; border-color: rgba(239,68,68,.4); background: rgba(239,68,68,.08); }
+
+@media (max-width: 560px) {
+    .league-card--mundial .league-card__title { font-size: 28px; }
+    .league-head { grid-template-columns: 1fr; }
+    .league-head__title { order: 2; }
+    .back { order: 1; justify-self: start; }
+    #refresh-btn { order: 3; justify-self: end; }
+}

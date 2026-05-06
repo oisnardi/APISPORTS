@@ -1,66 +1,62 @@
 # ⚽ Fútbol Argentino — Resultados & Fixture
 
-Sitio web para los hinchas del fútbol argentino. Muestra resultados, partidos en vivo y próximos encuentros con filtros por **liga**, **temporada**, **equipo** y **fecha**.
+Sitio web para los hinchas del fútbol argentino con landing de íconos y fixture por liga. Muestra resultados, partidos en vivo y próximos encuentros.
 
 Stack mínimo, listo para Vercel:
 
-- HTML + CSS + JavaScript vanilla (ES Modules) — sin build step.
-- **Función serverless** en `/api/football` que actúa como proxy a [TheSportsDB](https://www.thesportsdb.com/documentation) y mantiene la API key oculta.
-- Soporta **v2** (premium) y **v1** (free) — se cambia con una env var.
+- HTML + CSS + JS vanilla (ES Modules) — sin build step.
+- **Función serverless** en `/api/football` que actúa como proxy a [API-Football v3](https://www.api-football.com/documentation-v3) y mantiene la API key oculta.
+- **Caché agresivo en `localStorage`**: una vez que entrás a una liga, los partidos se guardan localmente y solo se refrescan los del día (1 request por visita).
 
 ---
 
-## ⚠️ V2 vs V1
+## 🎯 Cómo está pensado el flujo
 
-> Según la doc oficial de TheSportsDB, **V2 es solo para suscriptores Premium ($9/mes)**.
->
-> Si tu cuenta es **free**, las llamadas a v2 te van a devolver 401/403. En ese caso poné `THESPORTSDB_VER=v1` y `THESPORTSDB_KEY=123` (la free pública) o tu key personal.
+1. **Landing**: 5 cards grandes (Mundial 2026 destacado + las 4 ligas argentinas).
+2. **Click en una liga** → se baja el fixture completo de la temporada (1 request) y se cachea en localStorage.
+3. **Visita siguiente** a la misma liga → instantáneo desde caché. En background se refresca solo el día de hoy (1 request).
+4. **Tab "En vivo"** → polling cada 60s mientras hay partidos en vivo.
+5. **Botón "↻ Refrescar"** en la liga → fuerza re-bajar el schedule completo (consumiendo 1 request).
 
-| | v1 | v2 |
-|---|---|---|
-| Auth | key en URL | header `X-API-KEY` |
-| Acceso | free + premium | sólo premium |
-| Rate limit | 30/min free, 100/min premium | 100/min premium |
+Con esto, una visita típica = 0–2 requests. La cuota free de 100/día alcanza para todo el mes si no estás todo el día abriendo el sitio.
 
 ---
 
-## 🏆 Ligas incluidas (IDs de TheSportsDB)
+## 🏆 Ligas incluidas (IDs API-Football)
 
-| Liga | idLeague |
+| Liga | id |
 |---|---|
-| Liga Profesional Argentina | 4406 |
-| Copa Argentina | 4684 |
-| CONMEBOL Libertadores | 4480 |
-| CONMEBOL Sudamericana | 4481 |
+| Mundial 2026 | 1 |
+| Liga Profesional Argentina | 128 |
+| Copa Argentina | 130 |
+| Copa Libertadores | 13 |
+| Copa Sudamericana | 11 |
 
-> Si querés sumar más, editá `LEAGUES` en `app.js` y `ALLOWED_LEAGUES` en `api/football.js`.
+Para sumar más, editá `LEAGUES` en `app.js` y `ALLOWED_LEAGUES` en `api/football.js`.
 
 ---
 
-## 🚀 Deploy en Vercel (1 minuto)
+## 🚀 Deploy en Vercel
 
-1. Conseguí tu API key:
-   - **Premium**: <https://www.thesportsdb.com/> → upgrade → tu key aparece en el perfil.
-   - **Free**: usá `123` (válida sólo para v1).
+1. Conseguí tu API key en <https://dashboard.api-football.com/>.
 2. Subí esta carpeta a un repo de GitHub.
 3. En [vercel.com](https://vercel.com) → **New Project** → importá el repo.
 4. En **Settings → Environment Variables** agregá:
 
    | Name | Value |
    |---|---|
-   | `THESPORTSDB_KEY` | _tu API key_ (o `123` para v1) |
-   | `THESPORTSDB_VER` | `v2` (premium) o `v1` (free) |
+   | `API_FOOTBALL_KEY` | _tu API key_ |
 
 5. **Deploy**. Listo.
 
 ---
 
-## 🧑‍💻 Desarrollo local
+## 🧑‍💻 Dev local
 
 ```bash
 npm i -g vercel
 cp .env.example .env.local
-# editá .env.local
+# editá .env.local con tu key
 vercel dev
 ```
 
@@ -68,15 +64,35 @@ Abrí http://localhost:3000.
 
 ---
 
+## 📡 Endpoints proxy (`/api/football`)
+
+| op | Params | Descripción |
+|---|---|---|
+| `list-leagues` | — | Catálogo de ligas |
+| `list-teams` | `league`, `season` | Equipos de una liga |
+| `schedule-league` | `league`, `season` | Fixture completo de la temporada |
+| `schedule-team` | `team`, `season` | Fixture de un equipo |
+| `fixtures-by-date` | `date`[, `league`, `season`] | Partidos de una fecha |
+| `live` | [`league`] | Partidos en vivo |
+| `standings` | `league`, `season` | Tabla de posiciones |
+| `lookup-team` | `team` | Detalle de un equipo |
+
+El proxy:
+- Mantiene la API key oculta (`x-apisports-key` se setea en el server).
+- Hace cache CDN: 30s para live, 60s para today, 10min para schedules, 24h para listados estáticos.
+- Adjunta a la respuesta `_meta: { remaining, limit }` para que el cliente muestre la cuota restante.
+
+---
+
 ## 🗂️ Estructura
 
 ```
 .
-├── index.html          # markup
+├── index.html          # markup (landing + league view)
 ├── styles.css          # estilos (dark, responsive)
-├── app.js              # lógica del cliente
+├── app.js              # routing por hash + cache localStorage
 ├── api/
-│   └── football.js     # proxy serverless (v1 + v2)
+│   └── football.js     # proxy serverless a API-Football v3
 ├── vercel.json         # headers de seguridad + cache
 ├── package.json
 ├── .env.example
@@ -85,48 +101,22 @@ Abrí http://localhost:3000.
 
 ---
 
-## 📡 Endpoints proxy (`/api/football`)
-
-Todas las llamadas pasan por la misma función con el parámetro `op`:
-
-| op | Params | Descripción |
-|---|---|---|
-| `list-teams` | `league` | Equipos de una liga |
-| `list-seasons` | `league` | Temporadas disponibles |
-| `schedule-league` | `league`, `season` | Fixture completo de la temporada |
-| `schedule-team` | `team` | Fixture completo de un equipo |
-| `next-league` | `league` | Próximos 10 partidos de la liga |
-| `previous-league` | `league` | Últimos 10 partidos de la liga |
-| `livescore-league` | `league` | Partidos en vivo de la liga |
-| `lookup-event` | `event` | Detalle de un partido |
-
-El proxy normaliza la respuesta a `{ events: [], teams: [], seasons: [] }` para que el cliente no tenga que adivinar el nombre de la clave entre v1/v2.
-
----
-
 ## 🔐 Seguridad
 
-- La API key **nunca** llega al cliente: vive sólo como variable de entorno en Vercel.
-- El proxy filtra `op` y `league` con allowlists para evitar abuso de tu cuota.
-- Cache CDN: 30s para livescores, 60s para fixtures, 10min para listados estáticos.
+- La API key **nunca** llega al cliente.
+- Allowlist de `op` y de ligas en el proxy (anti-abuso de tu cuota).
+- Headers `X-Frame-Options`, `nosniff`, `Permissions-Policy` configurados en `vercel.json`.
 
 ---
 
 ## ✨ Features
 
-- Filtro combinado por **liga**, **temporada**, **equipo** y **fecha** calendario.
+- Landing con íconos grandes, Mundial 2026 destacado.
+- Filtros por **equipo** y **fecha** dentro de cada liga.
 - Tabs **Todos / En vivo / Resultados / Próximos**.
 - Tira "en vivo ahora" con marcador y minuto.
-- Tarjeta de partido con escudos, marcador, estado, estadio y fecha/jornada.
-- Auto-refresh de marcadores en vivo cada 60s.
-- Persistencia de filtros en `localStorage`.
-- 100% responsive (mobile-first).
-- Accesible (focus visible, aria-labels, `prefers-reduced-motion`).
-
----
-
-## 📝 Notas sobre TheSportsDB
-
-- El **filtro por fecha** se hace en el cliente: v2 no expone un endpoint "events by date" para deportes, así que cacheamos el schedule de la temporada y filtramos en JS.
-- Las **temporadas** vienen como strings (`"2024"` o `"2023-2024"` según la liga). Las cargamos dinámicamente con `list-seasons`.
-- Algunas ligas argentinas usan año calendario, otras formato cruzado. La app se autoadapta.
+- Tarjeta de partido con escudos, marcador, estado, estadio y jornada.
+- Auto-refresh de marcadores SOLO cuando hay partidos en vivo.
+- Persistencia completa del fixture en `localStorage` (historial offline).
+- Indicador de cuota restante en el header.
+- 100% responsive, accesible (`prefers-reduced-motion`, focus visible, aria-labels).

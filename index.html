@@ -4,8 +4,8 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#0a0e1a" />
-    <meta name="description" content="Resultados, partidos en vivo y fixture del fútbol argentino: Liga Profesional, Copa Argentina, Libertadores y Sudamericana." />
-    <title>Fútbol Argentino · Resultados y Fixture en vivo</title>
+    <meta name="description" content="Resultados, partidos en vivo y fixture del fútbol argentino: Liga Profesional, Copa Argentina, Libertadores, Sudamericana y Mundial 2026." />
+    <title>Fútbol Argentino · Resultados y Fixture</title>
 
     <link rel="preconnect" href="https://media.api-sports.io" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -17,7 +17,6 @@
     <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-    <!-- Decorative background -->
     <div class="bg-decor" aria-hidden="true">
         <div class="bg-stripe bg-stripe--top"></div>
         <div class="bg-stripe bg-stripe--bottom"></div>
@@ -27,7 +26,7 @@
 
     <header class="topbar">
         <div class="topbar__inner">
-            <a class="brand" href="/" aria-label="Inicio">
+            <a class="brand" href="#/" data-nav="home" aria-label="Inicio">
                 <span class="brand__badge" aria-hidden="true">
                     <svg viewBox="0 0 64 64" width="36" height="36" xmlns="http://www.w3.org/2000/svg">
                         <defs>
@@ -56,37 +55,105 @@
                 </span>
             </a>
 
-            <nav class="topbar__nav" aria-label="Vistas">
-                <button class="tab is-active" data-view="all">Todos</button>
-                <button class="tab" data-view="live">
-                    <span class="dot dot--live"></span> En vivo
-                </button>
-                <button class="tab" data-view="results">Resultados</button>
-                <button class="tab" data-view="upcoming">Próximos</button>
-            </nav>
+            <div class="topbar__right">
+                <span id="quota" class="quota" title="Requests restantes hoy">—</span>
+            </div>
         </div>
     </header>
 
-    <main class="main">
-        <!-- Filter bar -->
+    <!-- ============================================================ -->
+    <!-- HOME (landing) -->
+    <!-- ============================================================ -->
+    <main id="view-home" class="main view view--home" data-view="home">
+        <section class="hero">
+            <h1 class="hero__title">Elegí tu liga</h1>
+            <p class="hero__sub">Resultados, fixture completo y partidos en vivo. Una vez que entrás a una liga, los partidos quedan guardados en tu navegador para que no gastes requests.</p>
+        </section>
+
+        <section class="leagues" aria-label="Ligas">
+            <a class="league-card league-card--mundial" href="#/league/1/2026" data-league="1" data-season="2026">
+                <span class="league-card__featured">Especial · 2026</span>
+                <span class="league-card__logo">
+                    <img src="https://media.api-sports.io/football/leagues/1.png" alt="" loading="lazy" onerror="this.style.display='none'">
+                </span>
+                <span class="league-card__title">Mundial 2026</span>
+                <span class="league-card__sub">Copa del Mundo · USA · México · Canadá</span>
+                <span class="league-card__cta">Ver fixture →</span>
+            </a>
+
+            <a class="league-card" href="#/league/128/2026" data-league="128" data-season="2026">
+                <span class="league-card__logo">
+                    <img src="https://media.api-sports.io/football/leagues/128.png" alt="" loading="lazy" onerror="this.style.display='none'">
+                </span>
+                <span class="league-card__title">Liga Profesional</span>
+                <span class="league-card__sub">Primera División Argentina</span>
+                <span class="league-card__cta">Ver fixture →</span>
+            </a>
+
+            <a class="league-card" href="#/league/130/2026" data-league="130" data-season="2026">
+                <span class="league-card__logo">
+                    <img src="https://media.api-sports.io/football/leagues/130.png" alt="" loading="lazy" onerror="this.style.display='none'">
+                </span>
+                <span class="league-card__title">Copa Argentina</span>
+                <span class="league-card__sub">Torneo doméstico de copa</span>
+                <span class="league-card__cta">Ver fixture →</span>
+            </a>
+
+            <a class="league-card" href="#/league/13/2026" data-league="13" data-season="2026">
+                <span class="league-card__logo">
+                    <img src="https://media.api-sports.io/football/leagues/13.png" alt="" loading="lazy" onerror="this.style.display='none'">
+                </span>
+                <span class="league-card__title">Copa Libertadores</span>
+                <span class="league-card__sub">CONMEBOL · Sudamérica</span>
+                <span class="league-card__cta">Ver fixture →</span>
+            </a>
+
+            <a class="league-card" href="#/league/11/2026" data-league="11" data-season="2026">
+                <span class="league-card__logo">
+                    <img src="https://media.api-sports.io/football/leagues/11.png" alt="" loading="lazy" onerror="this.style.display='none'">
+                </span>
+                <span class="league-card__title">Copa Sudamericana</span>
+                <span class="league-card__sub">CONMEBOL · 2da copa continental</span>
+                <span class="league-card__cta">Ver fixture →</span>
+            </a>
+        </section>
+
+        <section id="today" class="today" hidden>
+            <header class="today__head">
+                <h2>Partidos de hoy</h2>
+                <span id="today-count" class="results__count"></span>
+            </header>
+            <div id="today-list" class="fixtures"></div>
+        </section>
+    </main>
+
+    <!-- ============================================================ -->
+    <!-- LEAGUE VIEW -->
+    <!-- ============================================================ -->
+    <main id="view-league" class="main view view--league" data-view="league" hidden>
+        <header class="league-head">
+            <a class="back" href="#/" data-nav="home">← Ligas</a>
+            <div class="league-head__title">
+                <img id="league-logo" alt="" />
+                <div>
+                    <h1 id="league-name">—</h1>
+                    <span id="league-season-label" class="league-head__season">—</span>
+                </div>
+            </div>
+            <button id="refresh-btn" class="btn btn--ghost" title="Refrescar partidos de hoy">↻ Refrescar</button>
+        </header>
+
+        <nav class="topbar__nav league-nav" aria-label="Vistas">
+            <button class="tab is-active" data-view="all">Todos</button>
+            <button class="tab" data-view="live">
+                <span class="dot dot--live"></span> En vivo
+            </button>
+            <button class="tab" data-view="results">Resultados</button>
+            <button class="tab" data-view="upcoming">Próximos</button>
+        </nav>
+
         <section class="filters" aria-label="Filtros">
             <div class="filters__row">
-                <label class="field">
-                    <span class="field__label">Liga</span>
-                    <div class="field__control">
-                        <select id="league-select" aria-label="Liga"></select>
-                        <span class="field__icon" aria-hidden="true">▾</span>
-                    </div>
-                </label>
-
-                <label class="field">
-                    <span class="field__label">Temporada</span>
-                    <div class="field__control">
-                        <select id="season-select" aria-label="Temporada"></select>
-                        <span class="field__icon" aria-hidden="true">▾</span>
-                    </div>
-                </label>
-
                 <label class="field field--grow">
                     <span class="field__label">Equipo</span>
                     <div class="field__control">
@@ -96,40 +163,28 @@
                         <span class="field__icon" aria-hidden="true">▾</span>
                     </div>
                 </label>
-
                 <label class="field">
                     <span class="field__label">Fecha</span>
                     <div class="field__control">
                         <input id="date-input" type="date" aria-label="Fecha" />
                     </div>
                 </label>
-
-                <button id="reset-btn" class="btn btn--ghost" type="button" title="Limpiar filtros">
-                    Limpiar
-                </button>
+                <button id="reset-btn" class="btn btn--ghost" type="button">Limpiar</button>
             </div>
-
             <div class="filters__chips" id="active-chips" aria-live="polite"></div>
         </section>
 
-        <!-- Live ticker -->
         <section id="live-strip" class="live-strip" hidden>
-            <div class="live-strip__head">
-                <span class="dot dot--live"></span>
-                <span>En vivo ahora</span>
-            </div>
+            <div class="live-strip__head"><span class="dot dot--live"></span> <span>En vivo ahora</span></div>
             <div id="live-strip-list" class="live-strip__list"></div>
         </section>
 
-        <!-- Results -->
         <section class="results" aria-live="polite">
             <header class="results__head">
                 <h2 id="results-title">Partidos</h2>
                 <span id="results-count" class="results__count"></span>
             </header>
-
             <div id="fixtures" class="fixtures"></div>
-
             <div id="state" class="state" hidden>
                 <div class="state__icon" aria-hidden="true">⚽</div>
                 <p id="state-msg" class="state__msg">Sin partidos para los filtros seleccionados.</p>
@@ -138,10 +193,9 @@
     </main>
 
     <footer class="footer">
-        <p>Datos por <a href="https://api-sports.io/documentation/football/v3" target="_blank" rel="noopener">API-Football</a> · Hecho con ⚽ para los hinchas argentinos</p>
+        <p>Datos por <a href="https://www.api-football.com/documentation-v3" target="_blank" rel="noopener">API-Football</a> · Hecho con ⚽ para los hinchas argentinos</p>
     </footer>
 
-    <!-- Card template -->
     <template id="fixture-card-tpl">
         <article class="card">
             <header class="card__top">
